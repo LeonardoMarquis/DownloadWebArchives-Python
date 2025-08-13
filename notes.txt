@@ -1,0 +1,47 @@
+
+import requests
+
+def baixar_arquivo(url, caminho_destino):
+    """
+    Baixa um arquivo de uma URL e salva em um caminho de destino.
+
+    Args:
+        url (str): A URL do arquivo a ser baixado.
+        caminho_destino (str): O caminho completo onde o arquivo será salvo.
+    """
+    try:
+        resposta = requests.get(url, stream=True) #requisição HTTP para baixar o conteúdo da url
+                                                #poderia usar o requests.get() e baixar de uma vez
+                                        #mas se o arquivo for grande vai consumir muita ram e deixar lento
+                                # e ate mesmo travar
+                #por isso usar o strem true, ele permite baixar em chunks(pedaços) que sera usado abaixo
+                #e baixar por chunks, ou seja, vai baixar em pedaços, e vai dar mais segurança e 
+                #eficiencia no download
+        resposta.raise_for_status()
+                #se der tudo certo da o codigo 200 e fica de boa, se der erro levanta
+                #uma exceção de codigos de erro HTTP 
+                #ex: requests.exceptions.HTTPError
+
+        with open(caminho_destino, 'wb') as f: #abre arquivo de modo a fechar ele no final, (usando o "with open")
+                                        # o wb é de write e binario; assim é a abertura de um arquivo em binario
+            for chunk in resposta.iter_content(chunk_size=8192):   #um loop para cada chunk ser um elemento de "resposta.iter_content(chunk_size=8192)"
+                                                                # que no caso é um chunk de 8192 bytes (8kb) por vez
+                                                #resposta.iter_content(chunk_size=8192) é um gerador de pedaços (chunks) do arquivo alvo
+                f.write(chunk)
+        print(f"Download concluído. Arquivo salvo em: {caminho_destino}")  #caminho_destino guarda o caminho diretorio do arquivo
+                                                            #baixado
+
+    except requests.exceptions.RequestException as e:   # para exibir o erro que der caso de errado: geralmente erro de conexao,url 
+                                                    #invalida e permissoes de escrita
+        print(f"Erro durante o download: {e}")      
+                                                    # "e" variavel para gurdar o erro
+
+
+
+
+
+
+# Exemplo de uso:
+url_do_arquivo = "https://www.example.com/meu_arquivo.txt"  # Substitua pela URL real
+caminho_local = "caminho/para/salvar/meu_arquivo.txt"  # Substitua pelo caminho desejado
+baixar_arquivo(url_do_arquivo, caminho_local)
