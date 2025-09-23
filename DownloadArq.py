@@ -1,4 +1,5 @@
 import requests
+import os
 
 def baixar_arquivo(url, caminho_destino):
 
